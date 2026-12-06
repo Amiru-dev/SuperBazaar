@@ -6,7 +6,7 @@ This directory contains the MySQL database scripts for the SuperBazaar e-commerc
 
 | File | Description |
 |------|-------------|
-| `superbazaar_full_setup.sql` | Full setup — drops & recreates the database, all tables, and seeds all data |
+| `superbazaar_full_setup.sql` | Full setup - drops & recreates the database, all tables, and seeds all data |
 | `superbazaar.mwb` | MySQL Workbench EER diagram model |
 | `README.md` | This documentation |
 
@@ -45,7 +45,7 @@ superbazaar
 - **5 users** (1 admin + 4 customers)
 - **19 categories** matching the website's sidebar
 - **19 brands** (Intel, AMD, ASUS, MSI, Corsair, Samsung, etc.)
-- **28 products** across all categories with real product images from [nanotek.lk](https://www.nanotek.lk)
+- **28 products** across all categories with real product images
 - **28 stock entries** with realistic LKR prices
 - **3 sample orders** with 6 order items
 
