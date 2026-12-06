@@ -35,7 +35,7 @@ if ($d) {
         </style>
     </head>
 
-    <body>
+    <body class="storefront single-product-page">
         <!-- NavBar -->
         <?php include __DIR__ . "/includes/navBar.php" ?>
         <!-- NavBar -->

@@ -1,4 +1,4 @@
-<nav class="navbar navbar-expand-lg bg-body-tertiary">
+<nav class="navbar navbar-expand-lg bg-body-tertiary store-navbar">
     <div class="container-fluid">
         <a class="navbar-brand mb-0 ms-5" href="index.php" style="font-family: HACKED, sans-serif; font-size: 2rem; letter-spacing: 2px; color: #fff; font-weight: normal;">
             Super<span style="color: orange;">Bazaar</span></a>

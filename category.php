@@ -15,7 +15,7 @@
 $catId = isset($_GET["id"]) ? intval($_GET["id"]) : 1;
 if ($catId < 1 || $catId > 19) { $catId = 1; }
 ?>
-<body onload="loadCategory(<?php echo $catId; ?>, 0);">
+<body class="storefront" onload="loadCategory(<?php echo $catId; ?>, 0);">
     <!-- NavBar -->
     <?php include __DIR__ . "/includes/navBar.php" ?>
     <!-- NavBar -->

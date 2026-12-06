@@ -12,7 +12,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.9.1/font/bootstrap-icons.css">
 </head>
 
-<body onload="loadProduct(0);">
+<body class="storefront" onload="loadProduct(0);">
     <!-- NavBar -->
     <?php include __DIR__ . "/includes/navBar.php" ?>
     <!-- NavBar -->
