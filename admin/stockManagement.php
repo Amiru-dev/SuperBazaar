@@ -19,7 +19,7 @@ if (isset($_SESSION["a"])) {
         <link rel="stylesheet" href="../assets/css/style.css">
     </head>
 
-    <body>
+    <body class="admin-stock-page">
 
         <!-- NavBar -->
         <?php include __DIR__ . "/../includes/adminNavBar.php"; ?>

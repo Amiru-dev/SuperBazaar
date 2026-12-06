@@ -18,7 +18,7 @@ if (isset($_SESSION["a"])) {
         <link rel="stylesheet" href="../assets/css/style.css">
     </head>
 
-    <body onload="loadUser();" style="padding-top: 95px; padding-bottom: 60px;">
+    <body class="admin-users-page" onload="loadUser();" style="padding-top: 95px; padding-bottom: 60px;">
 
         <!-- NavBar -->
         <?php include __DIR__ . "/../includes/adminNavBar.php"; ?>
@@ -45,7 +45,7 @@ if (isset($_SESSION["a"])) {
                 </div>
             </div>
 
-            <div class="mt-3 foot">
+            <div class="mt-3 foot table-responsive">
                 <table class="table table-hover">
                     <thead>
                         <tr>

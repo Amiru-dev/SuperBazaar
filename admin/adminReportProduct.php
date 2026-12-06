@@ -34,6 +34,7 @@ if (isset($_SESSION["a"])) {
 
         <div class="container mt-3" id="printArea">
             <h1 class="text-center">Product Report</h1>
+            <div class="table-responsive">
             <table class="table table-hover mt-5">
                 <thead>
                     <tr>
@@ -70,6 +71,7 @@ if (isset($_SESSION["a"])) {
                     ?>
                 </tbody>
             </table>
+            </div>
         </div>
 
         <div class="d-flex justify-content-end container mt-5 mb-5">

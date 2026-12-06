@@ -1,8 +1,9 @@
-<nav class="navbar navbar-expand-lg bg-body-tertiary fixed-top mb-5">
+<nav class="navbar navbar-expand-lg bg-body-tertiary fixed-top mb-5 admin-navbar">
     <div class="container-fluid">
         <a class="navbar-brand a1 mb-0 ms-5" href="adminDashboard.php">
             <img src="../assets/img/logo.svg" height="50" class="me-4">
-            SuperBazaar Admin Dashboard</a>
+            <span class="admin-brand-full">SuperBazaar Admin Dashboard</span>
+            <span class="admin-brand-short">Admin Dashboard</span></a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent"
             aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
             <span class="navbar-toggler-icon"></span>
