@@ -72,6 +72,8 @@ try {
 
 if ($result === "notfound") {
     echo "Your Stock is not Found";
+} elseif ($result === "maxed") {
+    echo "You already have all available stock in your cart.";
 } elseif ($result === "exceeded") {
     echo "Stock Quantity has been exceeded!";
 } elseif ($result === "updated") {

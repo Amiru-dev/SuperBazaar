@@ -505,6 +505,15 @@ function addtoCart(x) {
                     })
                     qty.value = "";
 
+                } else if (response == "You already have all available stock in your cart.") {
+                    Swal.fire({
+                        title: 'Already in Your Cart',
+                        text: 'You already have all available stock for this item in your cart. You can checkout now or reduce the quantity in your cart.',
+                        icon: 'info',
+                        confirmButtonText: 'OK'
+                    })
+                    qty.value = "";
+
                 } else if (response == "Stock Quantity has been exceeded!") {
                     Swal.fire({
                         title: 'Oops!',
@@ -605,6 +614,17 @@ function addtoCart2(x) {
                     }).then(() => {
                         qty.value = "";
                         window.location = APP_BASE + "cart.php";
+
+                    })
+
+                } else if (response == "You already have all available stock in your cart.") {
+                    Swal.fire({
+                        title: 'Already in Your Cart',
+                        text: 'You already have all available stock for this item in your cart. You can checkout now or reduce the quantity in your cart.',
+                        icon: 'info',
+                        confirmButtonText: 'OK'
+                    }).then(() => {
+                        qty.value = "";
 
                     })
 
