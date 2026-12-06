@@ -1231,3 +1231,60 @@
          font-size: 1rem;
      }
  }
+
+ /* Profile page layout */
+ .profile-page {
+     display: flex;
+     flex-direction: column;
+     min-height: 100vh;
+ }
+
+ .profile-page .profile-body {
+     flex: 1 0 auto;
+     width: 100%;
+     padding: 2rem 0 3rem;
+ }
+
+ .profile-page .profile-body>.row.container {
+     margin-left: auto;
+     margin-right: auto;
+ }
+
+ .profile-page footer {
+     position: static;
+     margin-top: auto;
+ }
+
+ @media (max-width: 991.98px) {
+     .profile-page .profile-body {
+         padding: 1rem 0 2rem;
+     }
+
+     .profile-page .profile-body>.row.container {
+         width: 100%;
+         margin: 0;
+         padding: 0 12px;
+     }
+
+     .profile-page .profile-body>.row.container>[class*="col-"] {
+         width: 100%;
+         margin-left: 0;
+     }
+
+     .profile-page .profile-body>.row.container>.col-1 {
+         display: none;
+     }
+
+     .profile-page .profile-body .custom-div {
+         padding: 1.25rem;
+         margin-bottom: 1rem;
+     }
+
+     .profile-page .profile-body .col-4 img {
+         height: 160px !important;
+     }
+
+     .profile-page .profile-body .row>[class*="col-"] {
+         width: 100%;
+     }
+ }

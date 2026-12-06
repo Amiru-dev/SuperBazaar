@@ -30,12 +30,12 @@ if (isset($_SESSION["u"])) {
         </style>
     </head>
 
-    <body>
+    <body class="profile-page">
         <!-- NavBar -->
         <?php include __DIR__ . "/includes/navBar.php" ?>
         <!-- NavBar -->
 
-        <div class="adminBody">
+        <div class="profile-body">
 
             <div class="row container">
                 <div class="col-4 d-flex justify-content-center flex-column custom-div">
