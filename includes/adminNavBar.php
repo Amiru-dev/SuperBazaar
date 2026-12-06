@@ -1,4 +1,4 @@
-﻿<nav class="navbar navbar-expand-lg bg-body-tertiary fixed-top mb-5">
+<nav class="navbar navbar-expand-lg bg-body-tertiary fixed-top mb-5">
     <div class="container-fluid">
         <a class="navbar-brand a1 mb-0 ms-5" href="adminDashboard.php">
             <img src="../assets/img/logo.svg" height="50" class="me-4">

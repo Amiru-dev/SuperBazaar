@@ -1,12 +1,10 @@
 <?php
 
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
+require_once __DIR__ . "/auth.php";
 
-if (!isset($_SESSION["u"])) {
-    http_response_code(401);
-    echo "Unauthorized";
+if (!appCurrentUser()) {
+    http_response_code(200);
+    header("Content-Type: text/plain; charset=utf-8");
+    echo "fail";
     exit();
 }
-?>

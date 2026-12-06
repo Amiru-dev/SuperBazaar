@@ -1,4 +1,5 @@
-﻿<!DOCTYPE html>
+<?php include_once __DIR__ . "/includes/connection.php"; ?>
+<!DOCTYPE html>
 <html lang="en" data-bs-theme="dark">
 
 <head>
@@ -6,7 +7,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Home | SuperBazaar</title>
     <link rel="icon" href="assets/img/logo.svg">
-    <link rel="stylesheet" href="assets/css/bootstrap.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="assets/css/style.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.9.1/font/bootstrap-icons.css">
@@ -16,9 +16,6 @@
     <!-- NavBar -->
     <?php include __DIR__ . "/includes/navBar.php" ?>
     <!-- NavBar -->
-
-    <?php include_once __DIR__ . "/includes/connection.php" ?>
-
 
     <!-- Categories -->
     <div class="container3">
@@ -159,7 +156,7 @@
                                 $d = $rs->fetch_assoc();
                                 ?>
 
-                                <option value="<?php echo $d["color_id"]; ?>"><?php echo $d["color_name"]; ?></option>
+                                <option value="<?php echo $d["color_id"]; ?>"><?php echo e($d["color_name"]); ?></option>
 
                                 <?php
                             }
@@ -181,7 +178,7 @@
                                 $d = $rs->fetch_assoc();
                                 ?>
 
-                                <option value="<?php echo $d["cat_id"]; ?>"><?php echo $d["cat_name"]; ?></option>
+                                <option value="<?php echo $d["cat_id"]; ?>"><?php echo e($d["cat_name"]); ?></option>
 
                                 <?php
                             }
@@ -203,7 +200,7 @@
                                 $d = $rs->fetch_assoc();
                                 ?>
 
-                                <option value="<?php echo $d["brand_id"]; ?>"><?php echo $d["brand_name"]; ?></option>
+                                <option value="<?php echo $d["brand_id"]; ?>"><?php echo e($d["brand_name"]); ?></option>
 
                                 <?php
                             }
@@ -225,7 +222,7 @@
                                 $d = $rs->fetch_assoc();
                                 ?>
 
-                                <option value="<?php echo $d["series_id"]; ?>"><?php echo $d["series_name"]; ?></option>
+                                <option value="<?php echo $d["series_id"]; ?>"><?php echo e($d["series_name"]); ?></option>
 
                                 <?php
                             }
@@ -315,7 +312,6 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="assets/js/main.js"></script>
-    <script src="assets/js/bootstrap.js"></script>
 </body>
 
 </html>

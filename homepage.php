@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 
 <head>
@@ -6,17 +6,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SuperBazaar</title>
     <link rel="icon" href="assets/img/logo.svg">
-    <link rel="stylesheet" href="assets/css/bootstrap.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
     <link rel="stylesheet" href="assets/css/style.css">
-    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
 </head>
 
-<body>
+<body class="d-flex flex-column min-vh-100">
 
     <!-- Navbar with Logo -->
 
-    <div class="b1">
+    <div class="b1 flex-grow-1 d-flex flex-column">
         <div class="b2 col-12">
             <nav class="navbar background">
 
@@ -30,11 +29,10 @@
         </div>
         <h1 class="h1">Welcome to SuperBazaar!</h1>
         <!-- Carousel -->
-        <div class="b1">
-            <div class="b3">
-                <div class="col-12 d-none d-lg-block">
-                    <div class="row">
-                        <div id="carouselExampleIndicators" class="col-12 carousel slide" data-bs-ride="true">
+        <div class="b1 flex-grow-1 d-flex flex-column">
+            <div class="b3 flex-grow-1 d-flex flex-column">
+                <div class="d-none d-lg-block">
+                    <div id="carouselExampleIndicators" class="carousel slide" data-bs-ride="carousel">
                             <div class="carousel-indicators">
                                 <button type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
                                 <button type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide-to="1" aria-label="Slide 2"></button>
@@ -68,34 +66,33 @@
                                 <span class="visually-hidden">Next</span>
                             </button>
                         </div>
-                    </div>
                 </div>
                 <!-- Carousel -->
 
                 <!-- Main Content -->
-                <div class="container mt-2 mb-1 col-8">
-                    <div class="row mt-2 ms-auto text-center mb-1 d-flex justify-content-center col-12">
-                        <div class="col-6 mb-3 mt-1">
-                            <a href="signUp.php"><button class="btn btn-primary btn-lg">Sign Up</button></a>
+                <div class="container mt-auto py-4">
+                    <div class="row justify-content-center g-3 text-center">
+                        <div class="col-12 col-sm-auto">
+                            <a href="signUp.php" class="btn btn-primary btn-lg px-4">Sign Up</a>
                         </div>
-                        <div class="col-6 ms-auto text-center d-flex justify-content-center mb-3 mt-1">
-                            <a href="signIn.php"><button class="btn btn-outline-light btn-lg me-5">Already a User? &nbsp;Sign In</button></a>
+                        <div class="col-12 col-sm-auto">
+                            <a href="signIn.php" class="btn btn-outline-light btn-lg px-4">Already a user? Sign In</a>
                         </div>
                     </div>
                 </div>
             </div>
-            <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
-            <script src="assets/js/main.js"></script>
-            <script src="assets/js/bootstrap.js"></script>
         </div>
+    </div>
 
-        <!-- footer -->
+    <!-- footer -->
 
-        <div class="col-12 d-none d-lg-block fixed-bottom">
-            <p class="text-center">&copy;2024 superbazaar.lk || ALL Rights Reserved.</p>
-        </div>
+    <footer class="bg-black py-3 text-center">
+        <p class="text-white mb-0">&copy;2024 superbazaar.lk || All Rights Reserved.</p>
+    </footer>
 
-        <!--footer -->
+    <!--footer -->
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 
 </html>

@@ -1,46 +1,62 @@
-﻿<?php
+<?php
 
 require_once __DIR__ . "/../includes/adminAuth.php";
+require_once __DIR__ . "/../includes/connection.php";
 
-include_once __DIR__ . "/../includes/connection.php";
+appRequirePost();
 
+$productId = appPostInt("p");
+$qty = appPostInt("q");
+$priceRaw = appPost("up");
 
-$productId = $_POST["p"];
-$qty = $_POST["q"];
-$price = $_POST["up"];
+if ($productId < 1) {
+    echo "Please select a product";
+    exit();
+}
 
-if ($productId != "") {
+if ($qty < 1) {
+    echo "Please Enter a valid Quantity";
+    exit();
+}
 
-    if (empty($qty)) {
-        echo ("Please Enter Quantity");
-    } else if (strlen($qty) > 10) {
-        echo ("Your Quantity should be less than 10 Characters");
-    } else if (empty($price)) {
-        echo ("Please Enter Unit Price");
-    } else if (strlen($price) > 10) {
-        echo ("Your Price should be less than 10 Characters");
-    } else {
+if ($priceRaw === "" || !is_numeric($priceRaw) || (float) $priceRaw < 0) {
+    echo "Please Enter a valid Unit Price";
+    exit();
+}
 
-        $rs = Database::search("SELECT * FROM `stock` WHERE `product_id` = '" . $productId . "' AND `price` = '" . $price . "'");
-        $num = $rs->num_rows;
-        $d = $rs->fetch_assoc();
+$price = round((float) $priceRaw, 2);
 
-        if ($num == 1) {
-            // update query
-            $newQty = $d["qty"] + $qty;
+$product = Database::fetchOne(
+    "SELECT `id` FROM `product` WHERE `id` = ?",
+    [$productId]
+);
 
-            Database::iud("UPDATE `stock` SET `qty` = '" . $newQty . "' WHERE `stock_id` = '" . $d["stock_id"] . "'");
-            echo ("Stock Updated Successfully");
+if (!$product) {
+    echo "Product not found";
+    exit();
+}
 
-        } else {
-            // insert query
-            Database::iud("INSERT INTO `stock` (`price`, `qty`, `product_id`) VALUES ('" . $price . "','" . $qty . "','" . $productId . "')");
+$created = Database::transaction(function () use ($productId, $qty, $price): bool {
+    $stock = Database::fetchOne(
+        "SELECT `stock_id`, `qty` FROM `stock` WHERE `product_id` = ? FOR UPDATE",
+        [$productId]
+    );
 
-            echo ("New Stock Added Successfully");
-        }
+    if ($stock) {
+        Database::iud(
+            "UPDATE `stock` SET `qty` = ?, `price` = ? WHERE `stock_id` = ?",
+            [(int) $stock["qty"] + $qty, $price, (int) $stock["stock_id"]]
+        );
+
+        return false;
     }
 
-} else {
-    echo ("Please select a product");
-}
-?>
+    Database::iud(
+        "INSERT INTO `stock` (`price`, `qty`, `product_id`) VALUES (?, ?, ?)",
+        [$price, $qty, $productId]
+    );
+
+    return true;
+});
+
+echo $created ? "New Stock Added Successfully" : "Stock Updated Successfully";

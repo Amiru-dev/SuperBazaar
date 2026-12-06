@@ -1,22 +1,28 @@
-﻿<?php
+<?php
 
-include_once __DIR__ . "/../includes/connection.php";
-session_start();
-$user = $_SESSION['u'];
-$netTotal = 0;
+require_once __DIR__ . "/../includes/userAuth.php";
+require_once __DIR__ . "/../includes/connection.php";
 
-$rs = Database::search("SELECT * FROM `wishlist` 
-INNER JOIN `stock` ON `wishlist`.stock_stock_id = `stock`.stock_id
-INNER JOIN `product` ON `stock`.product_id = `product`.id 
-INNER JOIN `color` ON `product`.color_color_id = `color`.color_id
-INNER JOIN `series` ON `product`.series_series_id = `series`.series_id
-WHERE `wishlist`.user_id = '" . $user['id'] . "'");
+$user = $_SESSION["u"];
+$userId = (int) $user["id"];
+$netTotal = 0.0;
+$itemCount = 0;
 
-$num = $rs->num_rows;
+$rows = Database::fetchAll(
+    "SELECT `wishlist`.`wishlist_id`, `wishlist`.`wishlist_qty`, `wishlist`.`stock_stock_id`,
+            `stock`.`stock_id`, `stock`.`price`, `stock`.`qty` AS `available`,
+            `product`.`name`, `product`.`path`, `color`.`color_name`, `series`.`series_name`
+     FROM `wishlist`
+     INNER JOIN `stock` ON `wishlist`.`stock_stock_id` = `stock`.`stock_id`
+     INNER JOIN `product` ON `stock`.`product_id` = `product`.`id`
+     INNER JOIN `color` ON `product`.`color_color_id` = `color`.`color_id`
+     INNER JOIN `series` ON `product`.`series_series_id` = `series`.`series_id`
+     WHERE `wishlist`.`user_id` = ?
+     ORDER BY `wishlist`.`wishlist_id` ASC",
+    [$userId]
+);
 
-if ($num > 0) {
-    // load wishlist
-
+if (count($rows) > 0) {
     ?>
 
     <div class="mb-4">
@@ -24,13 +30,13 @@ if ($num > 0) {
     </div>
 
     <?php
-
-    for ($i = 0; $i < $num; $i++) {
-        $d = $rs->fetch_assoc();
-
-        $total = $d['price'] * $d['wishlist_qty'];
+    foreach ($rows as $d) {
+        $wishlistId = (int) $d["wishlist_id"];
+        $stockId = (int) $d["stock_id"];
+        $lineQty = (int) $d["wishlist_qty"];
+        $total = ((float) $d["price"]) * $lineQty;
         $netTotal += $total;
-
+        $itemCount += $lineQty;
         ?>
 
         <!-- wishlist itmes start -->
@@ -41,20 +47,22 @@ if ($num > 0) {
                     <h4 class="text-info"> <?php echo e($d['name']); ?> </h4>
                     <p class="text-muted mt-0 mt-3">Color : <?php echo e($d['color_name']); ?> </p>
                     <p class="text-muted">Size : <?php echo e($d['series_name']); ?></p>
-                    <h4 class="text-warning">Price : <?php echo e($d['price']); ?> LKR</h4>
+                    <h4 class="text-warning">Price : <?php echo e(number_format((float) $d['price'], 2)); ?> LKR</h4>
                 </div>
             </div>
             <div class="d-flex align-items-center gap-2">
-
-                <input type="number" id="qty2" class="form-control form-control-sm text-center" style="max-width: 100px;"
-                    value="<?php echo e($d['wishlist_qty']); ?>" disabled>
-
+                <button class="btn btn-light btn-sm" onclick="decrementWishlistQty(<?php echo $wishlistId; ?>);">-</button>
+                <input type="number" id="qty2<?php echo $wishlistId; ?>"
+                    class="form-control form-control-sm text-center" style="max-width: 100px;"
+                    value="<?php echo $lineQty; ?>" disabled>
+                <button class="btn btn-light btn-sm" onclick="incrementWishlistQty(<?php echo $wishlistId; ?>);">+</button>
             </div>
             <div class="d-flex align-items-center">
-                <h3>Total : <span class="text-warning"> <?php echo $total; ?> LKR</span></h3>
+                <h3>Total : <span class="text-warning"> <?php echo e(number_format($total, 2)); ?> LKR</span></h3>
             </div>
-            <div class="d-flex align-items-center">
-                <button class="btn btn-sm btn-danger" onclick="removeWishlist(<?php echo e($d['wishlist_id']); ?>);">X</button>
+            <div class="d-flex align-items-center gap-2">
+                <button class="btn btn-sm btn-success" onclick="addWishlistToCart(<?php echo $stockId; ?>, <?php echo $wishlistId; ?>);">Add to Cart</button>
+                <button class="btn btn-sm btn-danger" onclick="removeWishlist(<?php echo $wishlistId; ?>);">X</button>
             </div>
         </div>
         <!-- wishlist items end -->
@@ -64,27 +72,20 @@ if ($num > 0) {
         </div>
 
         <?php
-
     }
-
     ?>
 
     <!-- add to cart start -->
     <div class="d-flex flex-column align-items-end mb-2">
-        <h5 class="mt-1">Number of Items : <span class="text-info"> <?php echo $num; ?></span> </h5>
-        <h2 class="mt-1">Net Total : <span class="text-warning"><?php echo $netTotal; ?> LKR</span> </h2>
-        <button class="btn btn-success col-3 mt-2 mb-2" onclick="addtoCart2('<?php echo e($d['stock_id']) ?>');">Add to
-            Cart</button>
-        <button class="btn btn-outline-danger col-3 mt-0 mb-0" onclick="emptyWishlist(<?php echo e($user['id']) ?>);">Empty
+        <h5 class="mt-1">Number of Items : <span class="text-info"> <?php echo $itemCount; ?></span> </h5>
+        <h2 class="mt-1">Net Total : <span class="text-warning"><?php echo e(number_format($netTotal, 2)); ?> LKR</span> </h2>
+        <button class="btn btn-outline-danger col-3 mt-0 mb-0" onclick="emptyWishlist();">Empty
             Wishlist</button>
     </div>
     <!-- add to cart end -->
 
     <?php
-
 } else {
-    // wishlist is empty
-
     ?>
 
     <div class="col-12 text-center mb-5">
@@ -94,7 +95,4 @@ if ($num > 0) {
     </div>
 
     <?php
-
 }
-
-?>

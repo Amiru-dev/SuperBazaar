@@ -4,6 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="no-referrer">
     <title>Reset Password | SuperBazaar</title>
     <link rel="icon" href="assets/img/logo.svg">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
@@ -112,11 +113,13 @@
 
             <div class="mt-3">
                 <label class="form-label text-light">New Password</label>
-                <input type="password" class="form-control" required placeholder="Enter your new password" id="np" />
+                <input type="password" class="form-control" required placeholder="Enter your new password" id="np"
+                    minlength="8" maxlength="72" autocomplete="new-password" />
             </div>
             <div class="mt-3">
                 <label class="form-label text-light">Re-enter Password</label>
-                <input type="password" class="form-control" required placeholder="Re-enter your new password" id="np2" />
+                <input type="password" class="form-control" required placeholder="Re-enter your new password" id="np2"
+                    minlength="8" maxlength="72" autocomplete="new-password" />
             </div>
 
             <div class="mt-3">

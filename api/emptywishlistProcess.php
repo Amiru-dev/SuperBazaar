@@ -1,12 +1,12 @@
 <?php
 
 require_once __DIR__ . "/../includes/userAuth.php";
-include_once __DIR__ . "/../includes/connection.php";
+require_once __DIR__ . "/../includes/connection.php";
 
-$userId = intval($_SESSION["u"]["id"]);
+appRequirePost();
 
-Database::iud("DELETE FROM `wishlist` WHERE `user_id` = '" . $userId . "'");
+$userId = (int) $_SESSION["u"]["id"];
 
-echo ("Item Deleted Successfully");
+Database::iud("DELETE FROM `wishlist` WHERE `user_id` = ?", [$userId]);
 
-?>
+echo "Item Deleted Successfully";

@@ -1,4 +1,4 @@
-﻿const APP_BASE = '../';
+const APP_BASE = '../';
 const ADMIN_BASE = '';
 
 function adminSignIn() {
@@ -435,8 +435,14 @@ function adminSignOut() {
 }
 
 
+var sbChart = null;
+
 function loadChart(report, chartType) {
     var ctx = document.getElementById('myChart');
+
+    if (!ctx) {
+        return;
+    }
 
     var f = new FormData();
     f.append("report", report);
@@ -444,33 +450,56 @@ function loadChart(report, chartType) {
     var request = new XMLHttpRequest();
 
     request.onreadystatechange = function () {
-        if (request.readyState == 4 && request.status == 200) {
-            var data = JSON.parse(request.responseText);
-
-            var options = {
-                scales: {
-                    y: {
-                        beginAtZero: true
-                    }
-                }
-            };
-            if (chartType === 'pie' || chartType === 'bar') {
-                options.indexAxis = 'y';
-            }
-
-            new Chart(ctx, {
-                type: chartType,
-                data: {
-                    labels: data.labels,
-                    datasets: [{
-                        label: data.datasetLabel || 'Value',
-                        data: data.data,
-                        borderWidth: 1
-                    }]
-                },
-                options: options
-            });
+        if (request.readyState != 4) {
+            return;
         }
+
+        var data = null;
+
+        try {
+            data = JSON.parse(request.responseText);
+        } catch (e) {
+            data = null;
+        }
+
+        if (!data || !Array.isArray(data.labels)) {
+            Swal.fire({
+                title: 'Oops!',
+                text: 'We could not load the report. Please sign in again and retry.',
+                icon: 'error',
+                confirmButtonText: 'OK'
+            });
+            return;
+        }
+
+        if (sbChart) {
+            sbChart.destroy();
+            sbChart = null;
+        }
+
+        var options = {
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        };
+        if (chartType === 'pie' || chartType === 'bar') {
+            options.indexAxis = 'y';
+        }
+
+        sbChart = new Chart(ctx, {
+            type: chartType,
+            data: {
+                labels: data.labels,
+                datasets: [{
+                    label: data.datasetLabel || 'Value',
+                    data: data.data,
+                    borderWidth: 1
+                }]
+            },
+            options: options
+        });
     };
 
     request.open("POST", APP_BASE + "api/loadChartProcess.php", true);

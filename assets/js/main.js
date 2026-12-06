@@ -62,7 +62,7 @@ function signIn() {
     var f = new FormData();
     f.append("u", un.value);
     f.append("p", pw.value);
-    f.append("r", rm.value);
+    f.append("r", rm && rm.checked ? "1" : "0");
 
     var request = new XMLHttpRequest();
     request.onreadystatechange = function () {
@@ -214,17 +214,20 @@ function uploadImg() {
         if (request.readyState == 4 && request.status == 200) {
             var response = request.responseText;
 
-            if (response == "empty") {
-                document.getElementById("msg").innerHTML = "Please Upload a Profile Image";
-                document.getElementById("msgDiv").className = "d-block";
+            response = response.trim();
 
-            } else {
-
+            if (response.indexOf("assets/img/profileImg/") === 0) {
                 document.getElementById("i").src = response;
                 img.value = "";
 
                 document.getElementById("msg").innerHTML = "Profile Image uploaded successfully";
                 document.getElementById("msg").className = "alert alert-success";
+                document.getElementById("msgDiv").className = "d-block";
+            } else {
+                document.getElementById("msg").innerHTML = response == "empty"
+                    ? "Please Upload a Profile Image"
+                    : response;
+                document.getElementById("msg").className = "alert alert-danger";
                 document.getElementById("msgDiv").className = "d-block";
             }
 
@@ -240,7 +243,6 @@ function updateData() {
     var fname = document.getElementById("fname");
     var lname = document.getElementById("lname");
     var mobile = document.getElementById("mobile");
-    var pw = document.getElementById("pw");
     var no = document.getElementById("no");
     var line1 = document.getElementById("line1");
     var line2 = document.getElementById("line2");
@@ -249,7 +251,6 @@ function updateData() {
     f.append("f", fname.value);
     f.append("l", lname.value);
     f.append("m", mobile.value);
-    f.append("p", pw.value);
     f.append("n", no.value);
     f.append("l1", line1.value);
     f.append("l2", line2.value);
@@ -278,9 +279,68 @@ function updateData() {
     request.send(f);
 }
 
-function emptyWishlist(x) {
+function changePassword() {
+    var current = document.getElementById("cpw");
+    var newPw = document.getElementById("newPw");
+    var confirmPw = document.getElementById("confirmPw");
 
-    var userId = x;
+    if (!current.value || !newPw.value || !confirmPw.value) {
+        Swal.fire({
+            title: 'Wait!',
+            text: 'Please complete all password fields',
+            icon: 'error',
+            confirmButtonText: 'OK'
+        });
+        return;
+    }
+
+    if (newPw.value !== confirmPw.value) {
+        Swal.fire({
+            title: 'Oops!',
+            text: 'New passwords do not match',
+            icon: 'error',
+            confirmButtonText: 'OK'
+        });
+        return;
+    }
+
+    var f = new FormData();
+    f.append("cp", current.value);
+    f.append("np", newPw.value);
+    f.append("np2", confirmPw.value);
+
+    var request = new XMLHttpRequest();
+
+    request.onreadystatechange = function () {
+        if (request.readyState == 4 && request.status == 200) {
+            var response = request.responseText.trim();
+
+            if (response == "Success") {
+                current.value = "";
+                newPw.value = "";
+                confirmPw.value = "";
+                Swal.fire({
+                    title: 'Job Done!',
+                    text: 'Password changed successfully',
+                    icon: 'success',
+                    confirmButtonText: 'Nice'
+                });
+            } else {
+                Swal.fire({
+                    title: 'Oops!',
+                    text: response,
+                    icon: 'error',
+                    confirmButtonText: 'OK'
+                });
+            }
+        }
+    };
+
+    request.open("POST", APP_BASE + "api/changePasswordProcess.php", true);
+    request.send(f);
+}
+
+function emptyWishlist() {
 
     Swal.fire({
         title: 'Are you sure?',
@@ -292,7 +352,6 @@ function emptyWishlist(x) {
     }).then((result) => {
         if (result.isConfirmed) {
             var f = new FormData();
-            f.append("id", userId);
 
             var request = new XMLHttpRequest();
 
@@ -620,6 +679,53 @@ function addtoCart2(x) {
     }
 }
 
+function addWishlistToCart(stockId, wishlistId) {
+    var qty = document.getElementById("qty2" + wishlistId);
+
+    if (!qty || !(parseInt(qty.value) > 0)) {
+        Swal.fire({
+            title: 'Sorry!',
+            text: 'Minimum Quantity is 1',
+            icon: 'error',
+            confirmButtonText: 'OK'
+        });
+        return;
+    }
+
+    var f = new FormData();
+    f.append("s", stockId);
+    f.append("q", qty.value);
+
+    var request = new XMLHttpRequest();
+
+    request.onreadystatechange = function () {
+        if (request.readyState == 4 && request.status == 200) {
+            var response = request.responseText.trim();
+
+            if (response == "Item Added to Cart Successfully" || response == "Cart Item Updated Successfully") {
+                Swal.fire({
+                    title: 'Done!',
+                    text: 'Item added to cart',
+                    icon: 'success',
+                    confirmButtonText: 'OK'
+                });
+            } else if (response == "fail") {
+                window.location = APP_BASE + "homepage.php";
+            } else {
+                Swal.fire({
+                    title: 'Oops!',
+                    text: response,
+                    icon: 'error',
+                    confirmButtonText: 'OK'
+                });
+            }
+        }
+    };
+
+    request.open("POST", APP_BASE + "api/addtoCartProcess.php", true);
+    request.send(f);
+}
+
 function addtoWishlist(x) {
 
     var stockId = x;
@@ -697,6 +803,11 @@ function loadCart() {
         if (request.readyState == 4 && request.status == 200) {
             var response = request.responseText;
 
+            if (response.trim() == "fail") {
+                window.location = APP_BASE + "signIn.php";
+                return;
+            }
+
             document.getElementById("cartBody").innerHTML = response;
         }
     };
@@ -713,6 +824,11 @@ function loadWishlist() {
     request.onreadystatechange = function () {
         if (request.readyState == 4 && request.status == 200) {
             var response = request.responseText;
+
+            if (response.trim() == "fail") {
+                window.location = APP_BASE + "signIn.php";
+                return;
+            }
 
             document.getElementById("wishlistBody").innerHTML = response;
         }
@@ -987,22 +1103,64 @@ function checkOut() {
     var request = new XMLHttpRequest();
 
     request.onreadystatechange = function () {
-        if (request.readyState == 4 && request.status == 200) {
-            var response = request.responseText;
-
-            var payment = JSON.parse(response);
-            doCheckout(payment, APP_BASE + "api/checkoutProcess.php");
-
-            if (response == "out") {
-                Swal.fire({
-                    title: 'Sorry!',
-                    text: 'Out of Stock',
-                    icon: 'error',
-                    confirmButtonText: 'OK'
-                })
-
-            }
+        if (request.readyState != 4) {
+            return;
         }
+
+        var payment = null;
+
+        try {
+            payment = JSON.parse(request.responseText);
+        } catch (e) {
+            payment = null;
+        }
+
+        if (!payment) {
+            if (request.responseText.trim() == "fail") {
+                window.location = APP_BASE + "signIn.php";
+                return;
+            }
+
+            Swal.fire({
+                title: 'Oops!',
+                text: 'Something went wrong. Please try again.',
+                icon: 'error',
+                confirmButtonText: 'OK'
+            });
+            return;
+        }
+
+        if (payment.resp == "out") {
+            Swal.fire({
+                title: 'Sorry!',
+                text: 'One or more items are out of stock',
+                icon: 'error',
+                confirmButtonText: 'OK'
+            });
+            return;
+        }
+
+        if (payment.resp == "empty") {
+            Swal.fire({
+                title: 'Your cart is empty',
+                text: 'Add a product before checking out',
+                icon: 'info',
+                confirmButtonText: 'OK'
+            });
+            return;
+        }
+
+        if (payment.resp == "error") {
+            Swal.fire({
+                title: 'Oops!',
+                text: payment.message || 'Something went wrong',
+                icon: 'error',
+                confirmButtonText: 'OK'
+            });
+            return;
+        }
+
+        doCheckout(payment, APP_BASE + "api/checkoutProcess.php");
     };
 
     request.open("POST", APP_BASE + "api/paymentProcess.php", true);
@@ -1011,104 +1169,205 @@ function checkOut() {
 
 function doCheckout(payment, path) {
 
-    // Payment completed. It can be a successful failure.
-    payhere.onCompleted = function onCompleted(orderId) {
-        console.log("Payment completed. OrderID:" + orderId);
-        // Note: validate the payment and show success or failure page to the customer
+    // Local development skips the hosted gateway and confirms the
+    // server-issued payment snapshot directly. Production always sends
+    // local=false, and its checkout endpoint is read-only anyway.
+    if (payment.local === true) {
+        confirmPayment(0);
+        return;
+    }
+
+    if (typeof payhere === 'undefined') {
+        Swal.fire({
+            title: 'Payment unavailable',
+            text: 'The payment gateway could not be loaded. Please try again.',
+            icon: 'error',
+            confirmButtonText: 'OK'
+        });
+        return;
+    }
+
+    function confirmPayment(attempt) {
         var f = new FormData();
         f.append("payment", JSON.stringify(payment));
 
         var request = new XMLHttpRequest();
 
         request.onreadystatechange = function () {
-            if (request.readyState == 4 && request.status == 200) {
-                var response = request.responseText;
-
-                var order = JSON.parse(response);
-
-                if (order.resp == "Success") {
-                    Swal.fire({
-                        title: 'Good Job!',
-                        text: 'Thank you for shopping with us',
-                        icon: 'success',
-                        confirmButtonText: 'You are Welcome'
-                    }).then(() => {
-                        window.location = APP_BASE + "invoice.php?orderId=" + order.order_id;
-                    })
-
-                } else if (response == "fail") {
-                    Swal.fire({
-                        title: 'Oops!',
-                        text: 'Something went wrong',
-                        icon: 'error',
-                        confirmButtonText: 'OK'
-                    })
-                }
-
+            if (request.readyState != 4) {
+                return;
             }
+
+            var order = null;
+
+            try {
+                order = JSON.parse(request.responseText);
+            } catch (e) {
+                order = null;
+            }
+
+            if (!order) {
+                Swal.fire({
+                    title: 'Oops!',
+                    text: 'We could not confirm your payment. Please check your order history.',
+                    icon: 'error',
+                    confirmButtonText: 'OK'
+                });
+                return;
+            }
+
+            if (order.resp == "Success") {
+                Swal.fire({
+                    title: 'Good Job!',
+                    text: order.message || 'Thank you for shopping with us',
+                    icon: 'success',
+                    confirmButtonText: 'You are Welcome'
+                }).then(() => {
+                    window.location = APP_BASE + "invoice.php?orderId=" + order.order_id;
+                });
+                return;
+            }
+
+            if (order.resp == "Pending") {
+                if (attempt < 15) {
+                    if (attempt === 0) {
+                        Swal.fire({
+                            title: 'Confirming payment...',
+                            text: 'Please wait while we confirm your payment.',
+                            allowOutsideClick: false,
+                            allowEscapeKey: false,
+                            didOpen: () => {
+                                Swal.showLoading();
+                            }
+                        });
+                    }
+
+                    setTimeout(function () {
+                        confirmPayment(attempt + 1);
+                    }, 2000);
+                } else {
+                    Swal.fire({
+                        title: 'Payment processing',
+                        text: 'Your payment is still being confirmed. Please check your order history in a few minutes.',
+                        icon: 'info',
+                        confirmButtonText: 'OK'
+                    }).then(() => {
+                        window.location = APP_BASE + "orderHistory.php";
+                    });
+                }
+                return;
+            }
+
+            Swal.fire({
+                title: 'Oops!',
+                text: order.message || 'Payment was not completed',
+                icon: 'error',
+                confirmButtonText: 'OK'
+            });
         };
 
         request.open("POST", path, true);
         request.send(f);
+    }
 
+    // Payment completed. PayHere calls this after the checkout window closes.
+    payhere.onCompleted = function onCompleted(orderId) {
+        confirmPayment(0);
     };
 
-    // Payment window closed
+    // Payment window closed without completing.
     payhere.onDismissed = function onDismissed() {
-        // Note: Prompt user to pay again or show an error page
-        console.log("Payment dismissed");
+        Swal.fire({
+            title: 'Payment cancelled',
+            text: 'Your order was not completed. You can try again anytime.',
+            icon: 'info',
+            confirmButtonText: 'OK'
+        });
     };
 
-    // Error occurred
+    // Error occurred.
     payhere.onError = function onError(error) {
-        // Note: show an error page
-        console.log("Error:" + error);
+        console.log("Payment error:" + error);
+        Swal.fire({
+            title: 'Payment failed',
+            text: 'Something went wrong with the payment. Please try again.',
+            icon: 'error',
+            confirmButtonText: 'OK'
+        });
     };
 
-    // Show the payhere.js popup, when "PayHere Pay" is clicked
-    // document.getElementById('payhere-payment').onclick = function (e) {
+    // Do not leak our internal environment flag to the gateway.
+    delete payment.local;
+
     payhere.startPayment(payment);
-    // };
 }
 
 function buyNow(stockId) {
 
     var qty = document.getElementById("qty");
+    var quantity = parseInt(qty.value);
 
-    if (qty.value > 0) {
+    if (quantity > 0) {
 
         var f = new FormData();
         f.append("cart", false);
         f.append("stockId", stockId);
-        f.append("qty", qty.value);
+        f.append("qty", quantity);
 
         var request = new XMLHttpRequest();
 
         request.onreadystatechange = function () {
-            if (request.readyState == 4 && request.status == 200) {
-                var response = request.responseText;
+            if (request.readyState != 4) {
+                return;
+            }
 
-                if (response == "fail") {
-                    Swal.fire({
-                        title: 'Sorry!',
-                        text: 'Please Sign In first',
-                        icon: 'error',
-                        confirmButtonText: 'OK'
+            var payment = null;
 
-                    }).then(() => {
-                        qty.value = "";
-                        window.location = APP_BASE + "homepage.php";
+            try {
+                payment = JSON.parse(request.responseText);
+            } catch (e) {
+                payment = null;
+            }
 
-                    })
-
+            if (!payment) {
+                if (request.responseText.trim() == "fail") {
+                    window.location = APP_BASE + "signIn.php";
+                    return;
                 }
 
-                var payment = JSON.parse(response);
-                payment.stock_id = stockId;
-                payment.qty = qty.value;
-
-                doCheckout(payment, APP_BASE + "api/buynowProcess.php");
+                Swal.fire({
+                    title: 'Oops!',
+                    text: 'Something went wrong. Please try again.',
+                    icon: 'error',
+                    confirmButtonText: 'OK'
+                });
+                return;
             }
+
+            if (payment.resp == "out") {
+                Swal.fire({
+                    title: 'Sorry!',
+                    text: 'Out of Stock',
+                    icon: 'error',
+                    confirmButtonText: 'OK'
+                });
+                return;
+            }
+
+            if (payment.resp == "error" || payment.resp == "empty") {
+                Swal.fire({
+                    title: 'Sorry!',
+                    text: payment.message || 'This product is not available',
+                    icon: 'error',
+                    confirmButtonText: 'OK'
+                });
+                return;
+            }
+
+            payment.stock_id = stockId;
+            payment.qty = quantity;
+
+            doCheckout(payment, APP_BASE + "api/buynowProcess.php");
         };
 
         request.open("POST", APP_BASE + "api/paymentProcess.php", true);
@@ -1155,27 +1414,22 @@ function forgetPassword() {
             if (request.readyState == 4 && request.status == 200) {
                 var response = request.responseText;
 
-                if (response == "Success") {
-                    // email sent
+                if (response.indexOf("If that email") === 0) {
                     Swal.fire({
-                        title: 'Email Sent',
-                        text: 'Please check your mail box',
+                        title: 'Check your inbox',
+                        text: response,
                         icon: 'success',
                         confirmButtonText: 'OK'
-
                     }).then(() => {
                         email.value = "";
-                    })
-
-                } else if (response == "fail") {
+                    });
+                } else {
                     Swal.fire({
                         title: 'Sorry!',
-                        text: 'User not found',
+                        text: response,
                         icon: 'error',
                         confirmButtonText: 'OK'
-                    }).then(() => {
-                        email.value = "";
-                    })
+                    });
                 }
             }
         };
@@ -1243,7 +1497,14 @@ function resetPassword() {
             } else if (response == "nofound") {
                 Swal.fire({
                     title: 'Sorry!',
-                    text: 'User not Found',
+                    text: 'This reset link is invalid or has expired',
+                    icon: 'error',
+                    confirmButtonText: 'OK'
+                });
+            } else if (response) {
+                Swal.fire({
+                    title: 'Oops!',
+                    text: response,
                     icon: 'error',
                     confirmButtonText: 'OK'
                 });

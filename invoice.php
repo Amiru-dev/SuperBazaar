@@ -1,9 +1,8 @@
 <?php
 
-include_once __DIR__ . "/includes/connection.php";
-session_start();
+require_once __DIR__ . "/includes/userPageAuth.php";
 
-if (!isset($_SESSION["u"])) {
+if (!appCurrentUser()) {
     header("Location: signIn.php");
     exit();
 }
@@ -12,11 +11,12 @@ $user = $_SESSION["u"];
 $userId = intval($user["id"]);
 $orderHistoryId = isset($_GET["orderId"]) ? intval($_GET["orderId"]) : 0;
 
-$rs = Database::search("SELECT * FROM `order_history` WHERE `ohid` = '" . $orderHistoryId . "' AND `user_id` = '" . $userId . "'");
-$num = $rs->num_rows;
+$d = Database::fetchOne(
+    "SELECT * FROM `order_history` WHERE `ohid` = ? AND `user_id` = ?",
+    [$orderHistoryId, $userId]
+);
 
-if ($num > 0) {
-    $d = $rs->fetch_assoc();
+if ($d) {
 
     ?>
 
@@ -28,7 +28,6 @@ if ($num > 0) {
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Invoice | SuperBazaar</title>
         <link rel="icon" href="assets/img/logo.svg">
-        <link rel="stylesheet" href="assets/css/bootstrap.css">
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
         <link rel="stylesheet" href="assets/css/style.css">
     </head>
@@ -97,21 +96,22 @@ if ($num > 0) {
 
                                 <?php
 
-                                $rs2 = Database::search("SELECT * FROM `order_item` 
-                                INNER JOIN `stock` ON `order_item`.stock_stock_id = `stock`.stock_id
-                                INNER JOIN `product` ON `stock`.product_id = `product`.id
-                                WHERE `order_item`.order_history_ohid = '" . $orderHistoryId . "'");
+                                $items = Database::fetchAll(
+                                    "SELECT `oi_qty`, `unit_price`, `product_name`
+                                     FROM `order_item` WHERE `order_history_ohid` = ?",
+                                    [$orderHistoryId]
+                                );
 
-                                $num2 = $rs2->num_rows;
+                                $num2 = 0;
 
-                                for ($i = 0; $i < $num2; $i++) {
-                                    $d2 = $rs2->fetch_assoc();
+                                foreach ($items as $d2) {
+                                    $num2 += (int) $d2["oi_qty"];
                                     ?>
 
                                     <tr>
-                                        <td><?php echo e($d2["name"]) ?></td>
-                                        <td><?php echo e($d2["oi_qty"]) ?></td>
-                                        <td><?php echo e($d2["price"] * $d2["oi_qty"]) ?> LKR</td>
+                                        <td><?php echo e($d2["product_name"]); ?></td>
+                                        <td><?php echo (int) $d2["oi_qty"]; ?></td>
+                                        <td><?php echo e(number_format((float) $d2["unit_price"] * (int) $d2["oi_qty"], 2)); ?> LKR</td>
                                     </tr>
 
                                     <?php
@@ -125,8 +125,8 @@ if ($num > 0) {
 
                     <div class="text-end mt-5 pe-5">
                         <h6>Number of Items : <span class="text-muted"><?php echo e($num2) ?></span></h6>
-                        <h5 class="mt-3">Delivery Fee : <span class="text-muted">1000 LKR</span></h5>
-                        <h3 class="mt-4">Net Total : <span class="text-black"><?php echo e($d["amount"]) ?> LKR </span></h3>
+                        <h5 class="mt-3">Delivery Fee : <span class="text-muted"><?php echo e(number_format((float) DELIVERY_FEE, 2)); ?> LKR</span></h5>
+                        <h3 class="mt-4">Net Total : <span class="text-black"><?php echo e(number_format((float) $d["amount"], 2)); ?> LKR </span></h3>
                     </div>
                 </div>
             </div>
@@ -141,7 +141,6 @@ if ($num > 0) {
 
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
         <script src="assets/js/main.js"></script>
-        <script src="assets/js/bootstrap.js"></script>
     </body>
 
     </html>

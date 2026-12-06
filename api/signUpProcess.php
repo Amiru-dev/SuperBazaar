@@ -1,58 +1,66 @@
-﻿<?php
+<?php
 
-include_once __DIR__ . "/../includes/connection.php";
+require_once __DIR__ . "/../includes/connection.php";
 
-$fname = $_POST["f"];
-$lname = $_POST["l"];
-$email = $_POST["e"];
-$mobile = $_POST["m"];
-$username = $_POST["u"];
-$password = $_POST["p"];
+appRequirePost();
 
-if (empty($fname)) {
-    echo ("Please Enter Your First Name");
-} else if (strlen($fname) > 20) {
-    echo ("Your First Name should be less than 20 Characters");
-} else if (empty($lname)) {
-    echo ("Please Enter Your Last Name");
-} else if (strlen($lname) > 20) {
-    echo ("Your Last Name should be less than 20 Characters");
-} else if (empty($email)) {
-    echo ("Please Enter Your Email");
-} else if (strlen($email) > 100) {
-    echo ("Your Email should be less than 100 characters");
-} else if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-    echo ("Your Email Address is Invalid");
-} else if (empty($mobile)) {
-    echo ("Please Enter Your Mobile Number");
-} else if (strlen($mobile) != 10) {
-    echo ("Your Mobile Number must contain 10 Characters");
-} else if (!preg_match("/07[0,1,2,4,5,6,7,8]{1}[0-9]{7}/", $mobile)) {
-    echo ("Your Mobile Number is Invalid");
-} else if (empty($username)) {
-    echo ("Please Enter Your Username");
-} else if (strlen($username) > 20) {
-    echo ("Your Username should be less than 20 characters");
-} else if (empty($password)) {
-    echo ("Please Enter Your Password");
-} else if (strlen($password) < 5 || strlen($password) > 30) {
-    echo ("Your Password must contain 5 - 30 characters");
+$fname = appPost("f");
+$lname = appPost("l");
+$email = appPost("e");
+$mobile = appPost("m");
+$username = appPost("u");
+$password = appPost("p");
+
+if ($fname === "") {
+    echo "Please Enter Your First Name";
+} elseif (strlen($fname) > 20) {
+    echo "Your First Name should be less than 20 Characters";
+} elseif ($lname === "") {
+    echo "Please Enter Your Last Name";
+} elseif (strlen($lname) > 20) {
+    echo "Your Last Name should be less than 20 Characters";
+} elseif ($email === "") {
+    echo "Please Enter Your Email";
+} elseif (strlen($email) > 100) {
+    echo "Your Email should be less than 100 characters";
+} elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    echo "Your Email Address is Invalid";
+} elseif ($mobile === "") {
+    echo "Please Enter Your Mobile Number";
+} elseif (strlen($mobile) !== 10) {
+    echo "Your Mobile Number must contain 10 Characters";
+} elseif (!preg_match('/^07[01245678][0-9]{7}$/', $mobile)) {
+    echo "Your Mobile Number is Invalid";
+} elseif ($username === "") {
+    echo "Please Enter Your Username";
+} elseif (strlen($username) > 20) {
+    echo "Your Username should be less than 20 characters";
+} elseif (strlen($password) < 8) {
+    echo "Your Password must contain at least 8 characters";
+} elseif (strlen($password) > 72) {
+    echo "Your Password is too long";
 } else {
-
-    $rs = Database::search("SELECT * FROM `user` WHERE `email` = '" . $email . "' OR `mobile` = '" . $mobile . "' OR `username` = '" . $username . "'");
-    $num = $rs->num_rows;
-
-    if ($num > 0) {
-        echo ("This Email, Mobile or Username is Already Exists");
-
-    } else {
-        // Insert Data
-        Database::iud("INSERT INTO `user` (`fname`, `lname`, `email`, `mobile`, `username`, `password`, `status`, `user_type_id`) 
-        VALUES ('" . $fname . "', '" . $lname . "',  '" . $email . "','" . $mobile . "', '" . $username . "', '" . $password . "','1','2')");
-
-        echo ("Success");
-
+    if (!appRateLimit("signup:" . appClientIp(), 5, 3600)) {
+        echo "Too many sign-up attempts. Please try again later.";
+        exit();
     }
-}
 
-?>
+    $exists = Database::fetchOne(
+        "SELECT `id` FROM `user` WHERE `email` = ? OR `mobile` = ? OR `username` = ? LIMIT 1",
+        [$email, $mobile, $username]
+    );
+
+    if ($exists) {
+        echo "This Email, Mobile or Username is Already Exists";
+        exit();
+    }
+
+    Database::iud(
+        "INSERT INTO `user`
+            (`fname`, `lname`, `email`, `mobile`, `username`, `password`, `status`, `user_type_id`)
+         VALUES (?, ?, ?, ?, ?, ?, 1, 2)",
+        [$fname, $lname, $email, $mobile, $username, appHashPassword($password)]
+    );
+
+    echo "Success";
+}

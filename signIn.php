@@ -1,4 +1,23 @@
-﻿<!DOCTYPE html>
+<?php
+
+require_once __DIR__ . "/includes/auth.php";
+
+if (appCurrentUser()) {
+    header("Location: index.php");
+    exit();
+}
+
+// Remove plaintext credentials left behind by older versions.
+if (isset($_COOKIE["username"])) {
+    setcookie("username", "", ["expires" => time() - 3600, "path" => "/"]);
+}
+
+if (isset($_COOKIE["password"])) {
+    setcookie("password", "", ["expires" => time() - 3600, "path" => "/"]);
+}
+
+?>
+<!DOCTYPE html>
 <html lang="en" data-bs-theme="dark">
 
 <head>
@@ -105,30 +124,15 @@
         <div class="brand-title">Super<span>Bazaar</span></div>
         <h1 class="text-center">Sign In</h1>
 
-        <?php
-
-        $username = "";
-        $password = "";
-
-        if (isset($_COOKIE["username"])) {
-            $username = $_COOKIE["username"];
-        }
-
-        if (isset($_COOKIE["password"])) {
-            $password = $_COOKIE["password"];
-        }
-
-        ?>
-
         <div class="mt-3">
             <label class="form-label text-light">Username</label>
             <input type="text" class="form-control" required placeholder="Enter your username" id="un"
-                value="<?php echo htmlspecialchars($username, ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8") ?>" />
+                autocomplete="username" />
         </div>
         <div class="mt-3">
             <label class="form-label text-light">Password</label>
             <input type="password" class="form-control" required placeholder="Enter your password"
-                id="pw" value="<?php echo htmlspecialchars($password, ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8") ?>" />
+                id="pw" autocomplete="current-password" />
         </div>
         <div class="mt-2 mb-2 d-flex align-items-center gap-2">
             <input type="checkbox" class="form-check-input" id="rm" />

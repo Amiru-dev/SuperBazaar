@@ -1,37 +1,72 @@
 <?php
 
 require_once __DIR__ . "/../includes/userAuth.php";
-include_once __DIR__ . "/../includes/connection.php";
+require_once __DIR__ . "/../includes/connection.php";
 
-$userId = intval($_SESSION["u"]["id"]);
-$cartId = isset($_POST["c"]) ? intval($_POST["c"]) : 0;
-$newQty = isset($_POST["q"]) ? intval($_POST["q"]) : 0;
+appRequirePost();
+
+$userId = (int) $_SESSION["u"]["id"];
+$cartId = appPostInt("c");
+$newQty = appPostInt("q");
 
 if ($newQty <= 0) {
-    echo ("Invalid Quantity");
+    echo "Invalid Quantity";
     exit();
 }
 
-$rs = Database::search("SELECT * FROM `cart` 
-INNER JOIN `stock` ON `cart`.`stock_stock_id` = `stock`.`stock_id` WHERE `cart`.`cart_id` = '" . $cartId . "' AND `cart`.`user_id` = '" . $userId . "'");
+try {
+    $result = Database::transaction(function () use ($userId, $cartId, $newQty): string {
+        $cart = Database::fetchOne(
+            "SELECT `stock_stock_id` FROM `cart` WHERE `cart_id` = ? AND `user_id` = ?",
+            [$cartId, $userId]
+        );
 
-$num = $rs->num_rows;
+        if (!$cart) {
+            return "notfound";
+        }
 
-if ($num > 0) {
-    // cart item found
-    $d = $rs->fetch_assoc();
+        // Lock the stock row first (same order as add-to-cart and checkout)
+        // so a simultaneous checkout cannot leave this line above stock.
+        $stock = Database::fetchOne(
+            "SELECT `qty` FROM `stock` WHERE `stock_id` = ? FOR UPDATE",
+            [(int) $cart["stock_stock_id"]]
+        );
 
-    if ($d["qty"] >= $newQty) {
-        // update query
-        Database::iud("UPDATE `cart` SET `cart_qty` = '" . $newQty . "' WHERE `cart_id` = '" . $cartId . "' AND `user_id` = '" . $userId . "'");
-        echo ("Success");
+        if (!$stock) {
+            return "notfound";
+        }
 
-    } else {
-        echo ("Product Quantity exceeded!");
-    }
+        $lockedCart = Database::fetchOne(
+            "SELECT `cart_qty`, `stock_stock_id` FROM `cart`
+             WHERE `cart_id` = ? AND `user_id` = ? FOR UPDATE",
+            [$cartId, $userId]
+        );
 
-} else {
-    echo ("Cart Item not Found");
+        if (!$lockedCart || (int) $lockedCart["stock_stock_id"] !== (int) $cart["stock_stock_id"]) {
+            return "notfound";
+        }
+
+        if ($newQty > (int) $stock["qty"]) {
+            return "exceeded";
+        }
+
+        Database::iud(
+            "UPDATE `cart` SET `cart_qty` = ? WHERE `cart_id` = ? AND `user_id` = ?",
+            [$newQty, $cartId, $userId]
+        );
+
+        return "ok";
+    });
+} catch (Throwable $ex) {
+    error_log("updateCartQty failed: " . $ex->getMessage());
+    echo "Something went wrong. Please try again.";
+    exit();
 }
 
-?>
+if ($result === "notfound") {
+    echo "Cart Item not Found";
+} elseif ($result === "exceeded") {
+    echo "Product Quantity exceeded!";
+} else {
+    echo "Success";
+}

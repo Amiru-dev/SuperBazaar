@@ -1,26 +1,26 @@
-﻿<?php
+<?php
 
 require_once __DIR__ . "/../includes/adminAuth.php";
+require_once __DIR__ . "/../includes/connection.php";
 
-include_once __DIR__ . "/../includes/connection.php";
+appRequirePost();
 
-$color = $_POST["c"];
+$color = appPost("c");
 
-if (empty($color)) {
-    echo ("Please Enter Your Color");
-} else if (strlen($color) > 20) {
-    echo ("Your Color Should be less than 20 Letters");
+if ($color === "") {
+    echo "Please Enter Your Color";
+} elseif (strlen($color) > 20) {
+    echo "Your Color Should be less than 20 Letters";
 } else {
+    $exists = Database::fetchOne(
+        "SELECT `color_id` FROM `color` WHERE `color_name` = ? LIMIT 1",
+        [$color]
+    );
 
-    $rs = Database::search("SELECT * FROM `color` WHERE `color_name` ='" . $color . "'");
-    $num = $rs->num_rows;
-
-    if ($num > 0) {
-        echo ("Your Color Already Exists");
+    if ($exists) {
+        echo "Your Color Already Exists";
     } else {
-        Database::iud("INSERT INTO `color` (`color_name`) VALUES ('" . $color . "')");
-        echo ("Success");
+        Database::iud("INSERT INTO `color` (`color_name`) VALUES (?)", [$color]);
+        echo "Success";
     }
 }
-
-?>

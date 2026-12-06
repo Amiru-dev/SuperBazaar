@@ -1,55 +1,57 @@
-﻿<?php
+<?php
 
-session_start();
-include_once __DIR__ . "/../includes/connection.php";
+require_once __DIR__ . "/../includes/auth.php";
 
-$username = $_POST["u"];
-$password = $_POST["p"];
-$rememberme = $_POST["r"];
+appRequirePost();
 
-//echo ($username);
+$username = appPost("u");
+$password = appPost("p");
+$remember = in_array(strtolower(appPost("r")), ["true", "on", "1", "yes"], true);
 
-if (empty($username)) {
-    echo ("Please Enter Your Username");
-} else if (empty($password)) {
-    echo ("Please Enter Your Password");
-} else {
-    $rs = Database::search("SELECT * FROM `user` WHERE `username` = '" . $username . "' AND `password` = '" . $password . "'");
-    $num = $rs->num_rows;
-
-    $d = $rs->fetch_assoc();
-
-    if ($num == 1) {
-
-        if ($d["status"] == 1) {
-            // Active User
-            $_SESSION["u"] = $d;
-
-
-            if ($rememberme == "true") {
-                //Set Cookie
-
-                setcookie("username", $username, time() + (60 * 60 * 24 * 365));
-                setcookie("password", $password, time() + (60 * 60 * 24 * 365));
-
-            } else {
-                // Destroy Cookie
-                setcookie("username", "", -1);
-                setcookie("password", "", -1);
-            }
-
-            echo ("Success");
-
-        } else {
-            //Inactive User
-            echo ("Inactive User");
-        }
-
-    } else {
-        echo ("Invalid username or password");
-    }
-
-
+if ($username === "") {
+    echo "Please Enter Your Username";
+    exit();
 }
 
-?>
+if ($password === "") {
+    echo "Please Enter Your Password";
+    exit();
+}
+
+$limitKey = "login:" . appClientIp() . ":" . strtolower($username);
+
+if (!appRateLimit($limitKey, 10, 900)) {
+    echo "Too many sign-in attempts. Please wait 15 minutes and try again.";
+    exit();
+}
+
+$user = Database::fetchOne(
+    "SELECT * FROM `user` WHERE `username` = ? LIMIT 1",
+    [$username]
+);
+
+if (!$user || !appVerifyPassword($password, (string) $user["password"], (int) $user["id"])) {
+    echo "Invalid username or password";
+    exit();
+}
+
+if ((int) $user["status"] !== 1) {
+    echo "Inactive User";
+    exit();
+}
+
+if ((int) $user["user_type_id"] !== 2) {
+    echo "Please use the admin sign-in page";
+    exit();
+}
+
+// Re-read in case a legacy plaintext password was upgraded during verify.
+$user = Database::fetchOne("SELECT * FROM `user` WHERE `id` = ?", [(int) $user["id"]]);
+
+if (!$user) {
+    echo "Invalid username or password";
+    exit();
+}
+
+appLoginUser($user, $remember);
+echo "Success";

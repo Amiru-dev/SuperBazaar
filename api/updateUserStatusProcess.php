@@ -1,36 +1,32 @@
-﻿<?php
+<?php
 
 require_once __DIR__ . "/../includes/adminAuth.php";
+require_once __DIR__ . "/../includes/connection.php";
 
-include_once __DIR__ . "/../includes/connection.php";
+appRequirePost();
 
-$uid = $_POST["u"];
+$uid = appPostInt("u");
 
-if (empty($uid)) {
-    echo ("Please Enter User Id");
-
-} else {
-
-    $rs = Database::search("SELECT * FROM `user` WHERE `id` = '" . $uid . "' AND `user_type_id` = '2'");
-    $num = $rs->num_rows;
-
-    if ($num == 1) {
-        $d = $rs->fetch_assoc();
-
-        if ($d["status"] == 1) {
-            Database::iud("UPDATE `user` SET `status` = '0' WHERE `id` = '" . $uid . "'");
-            echo ("Inactive");
-        }
-
-        if ($d["status"] == 0) {
-            Database::iud("UPDATE `user` SET `status` = '1' WHERE `id` = '" . $uid . "'");
-            echo ("Active");
-        }
-    } else {
-        echo ("Invalid User Id");
-    }
-
+if ($uid < 1) {
+    echo "Please Enter User Id";
+    exit();
 }
 
+$user = Database::fetchOne(
+    "SELECT `id`, `status` FROM `user` WHERE `id` = ? AND `user_type_id` = 2",
+    [$uid]
+);
 
-?>
+if (!$user) {
+    echo "Invalid User Id";
+    exit();
+}
+
+$newStatus = (int) $user["status"] === 1 ? 0 : 1;
+
+Database::iud(
+    "UPDATE `user` SET `status` = ? WHERE `id` = ? AND `user_type_id` = 2",
+    [$newStatus, $uid]
+);
+
+echo $newStatus === 1 ? "Active" : "Inactive";

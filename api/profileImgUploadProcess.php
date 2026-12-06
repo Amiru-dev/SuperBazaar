@@ -1,30 +1,52 @@
 <?php
 
 require_once __DIR__ . "/../includes/userAuth.php";
-include_once __DIR__ . "/../includes/connection.php";
+require_once __DIR__ . "/../includes/connection.php";
 require_once __DIR__ . "/../includes/uploadHelper.php";
 
+appRequirePost();
+
 $user = $_SESSION["u"];
+$userId = (int) $user["id"];
 
-if (empty($_FILES["i"])) {
-    echo ("empty");
+if (!isset($_FILES["i"]) || $_FILES["i"]["error"] !== UPLOAD_ERR_OK) {
+    echo "empty";
+    exit();
+}
 
-} else {
-    $upload = saveUploadedImage("i", "assets/img/profileImg");
-    if (!$upload["ok"]) {
-        echo ("empty");
-    } else {
-        $rs = Database::search("SELECT * FROM `user` WHERE `id` = '" . intval($user["id"]) . "'");
-        $d = $rs->fetch_assoc();
+$upload = saveUploadedImage("i", "assets/img/profileImg");
 
-        if (!empty($d["img_path"]) && file_exists(__DIR__ . "/../" . $d["img_path"])) {
-            unlink(__DIR__ . "/../" . $d["img_path"]);
+if (!$upload["ok"]) {
+    echo $upload["error"];
+    exit();
+}
+
+$newPath = $upload["path"];
+
+$current = Database::fetchOne(
+    "SELECT `img_path` FROM `user` WHERE `id` = ?",
+    [$userId]
+);
+
+Database::iud(
+    "UPDATE `user` SET `img_path` = ? WHERE `id` = ?",
+    [$newPath, $userId]
+);
+
+if ($current && !empty($current["img_path"])) {
+    $oldPath = (string) $current["img_path"];
+
+    // Only delete files that live inside our profile image directory.
+    if (strpos($oldPath, "assets/img/profileImg/") === 0) {
+        $absolute = realpath(__DIR__ . "/../" . $oldPath);
+        $base = realpath(__DIR__ . "/../assets/img/profileImg");
+
+        if ($absolute !== false && $base !== false && strpos($absolute, $base) === 0 && is_file($absolute)) {
+            unlink($absolute);
         }
-
-        $path = $upload["path"];
-        Database::iud("UPDATE `user` SET `img_path` = '" . $path . "' WHERE `id` = '" . intval($user["id"]) . "'");
-        echo ($path);
     }
 }
 
-?>
+$_SESSION["u"]["img_path"] = $newPath;
+
+echo $newPath;

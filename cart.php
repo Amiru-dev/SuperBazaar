@@ -1,7 +1,7 @@
-﻿<?php
+<?php
 
-include_once __DIR__ . "/includes/connection.php";
-session_start();
+require_once __DIR__ . "/includes/userPageAuth.php";
+require_once __DIR__ . "/includes/connection.php";
 
 if (isset($_SESSION["u"])) {
     $user = $_SESSION["u"];
@@ -16,7 +16,6 @@ if (isset($_SESSION["u"])) {
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Shopping Cart | SuperBazaar</title>
         <link rel="icon" href="assets/img/logo.svg">
-        <link rel="stylesheet" href="assets/css/bootstrap.css">
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
         <link rel="stylesheet" href="assets/css/style.css">
         <style>
@@ -53,7 +52,6 @@ if (isset($_SESSION["u"])) {
         <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
         <script src="assets/js/main.js"></script>
-        <script src="assets/js/bootstrap.js"></script>
     </body>
 
     </html>

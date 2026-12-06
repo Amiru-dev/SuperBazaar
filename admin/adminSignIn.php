@@ -1,4 +1,14 @@
-﻿<!DOCTYPE html>
+<?php
+
+require_once __DIR__ . "/../includes/auth.php";
+
+if (appCurrentAdmin()) {
+    header("Location: adminDashboard.php");
+    exit();
+}
+
+?>
+<!DOCTYPE html>
 <html lang="en">
 
 <head>
@@ -6,10 +16,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Sign In | SuperBazaar</title>
     <link rel="icon" href="../assets/img/logo.svg">
-    <link rel="stylesheet" href="../assets/css/bootstrap.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
     <link rel="stylesheet" href="../assets/css/style.css">
-    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
 </head>
 
 <body class="b6">
@@ -48,9 +57,9 @@
     </footer>
     <!-- Footer -->
 
-    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="../assets/js/admin.js"></script>
-    <script src="../assets/js/bootstrap.js"></script>
 
 </body>
 

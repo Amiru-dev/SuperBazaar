@@ -1,13 +1,15 @@
-﻿<?php
+<?php
 
-include_once __DIR__ . "/includes/connection.php";
-session_start();
+require_once __DIR__ . "/includes/userPageAuth.php";
+require_once __DIR__ . "/includes/connection.php";
 $user = $_SESSION["u"];
 
 if (isset($_SESSION["u"])) {
 
-    $rs = Database::search("SELECT * FROM `user` WHERE `id` = '" . $user["id"] . "'");
-    $d = $rs->fetch_assoc();
+    $d = Database::fetchOne(
+        "SELECT * FROM `user` WHERE `id` = ?",
+        [(int) $user["id"]]
+    );
 
     ?>
 
@@ -19,7 +21,6 @@ if (isset($_SESSION["u"])) {
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>User Profile | SuperBazaar</title>
         <link rel="icon" href="assets/img/logo.svg">
-        <link rel="stylesheet" href="assets/css/bootstrap.css">
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
         <link rel="stylesheet" href="assets/css/style.css">
         <style>
@@ -92,10 +93,6 @@ if (isset($_SESSION["u"])) {
                             <label for="" class="form-label">Username :</label>
                             <input type="text" class="form-control" value="<?php echo e($d["username"]) ?>" disabled>
                         </div>
-                        <div class="col-6">
-                            <label for="" class="form-label">Password :</label>
-                            <input type="password" class="form-control" value="<?php echo e($d["password"]) ?>" id="pw">
-                        </div>
                     </div>
 
                     <h2 class="mt-4">Shipping Address</h2>
@@ -120,6 +117,28 @@ if (isset($_SESSION["u"])) {
                         <button class="btn btn-outline-light col-12" onclick="updateData();">Update</button>
                     </div>
 
+                    <h2 class="mt-5">Change Password</h2>
+                    <div class="mt-3">
+                        <label for="" class="form-label">Current Password :</label>
+                        <input type="password" class="form-control" id="cpw" autocomplete="current-password">
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col-6">
+                            <label for="" class="form-label">New Password :</label>
+                            <input type="password" class="form-control" id="newPw" autocomplete="new-password">
+                        </div>
+                        <div class="col-6">
+                            <label for="" class="form-label">Confirm New Password :</label>
+                            <input type="password" class="form-control" id="confirmPw" autocomplete="new-password">
+                        </div>
+                    </div>
+                    <div class="d-none" id="msgDiv3" onclick="reload();">
+                        <div class="alert alert-danger" id="msg3"></div>
+                    </div>
+                    <div class="mt-3 mb-3">
+                        <button class="btn btn-outline-warning col-12" onclick="changePassword();">Change Password</button>
+                    </div>
+
                 </div>
             </div>
         </div>
@@ -132,7 +151,6 @@ if (isset($_SESSION["u"])) {
 
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
         <script src="assets/js/main.js"></script>
-        <script src="assets/js/bootstrap.js"></script>
     </body>
 
     </html>

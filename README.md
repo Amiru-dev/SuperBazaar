@@ -9,7 +9,7 @@ A full-stack PHP & MySQL e-commerce web application for browsing and purchasing 
 ### Customer Storefront
 - **Product Catalog & Filtering:** Browse 19 hardware categories (`category.php?id=...`), live search, and multi-criteria filtering (color, category, brand, series, min/max price).
 - **Cart & Wishlist:** Add, update quantities, remove items, and manage your wishlist.
-- **Checkout & Payments:** Integrated with **PayHere Sandbox** (`api/paymentProcess.php`) with automatic order history and printable invoices (`invoice.php`).
+- **Checkout & Payments:** Integrated with **PayHere** (`api/paymentProcess.php`), with a direct local test path and server-verified production notifications, plus order history and printable invoices (`invoice.php`).
 - **User Account:** Sign up, sign in with "Remember me", profile editing with validated image upload, order history (`orderHistory.php`), and email password reset via **PHPMailer** (`forgetPassword.php` / `resetPassword.php`).
 - **Custom 404 Page:** Animated 404 error page (`404.php`) routed via `.htaccess`.
 
@@ -25,7 +25,7 @@ A full-stack PHP & MySQL e-commerce web application for browsing and purchasing 
 - **Backend:** PHP 8.2 (`mysqli`), PHPMailer
 - **Database:** MySQL 8.0
 - **Frontend:** HTML5, CSS3, Bootstrap 5.3, Bootstrap Icons, SweetAlert2, Chart.js
-- **Payments:** PayHere JS SDK (Sandbox)
+- **Payments:** PayHere JS SDK (local sandbox) with verified server-to-server notifications in production
 
 ---
 
@@ -81,7 +81,15 @@ cp config.example.php config.php
 Update `config.php` with your:
 - **MySQL** host, user, password, database (`superbazaar`), and port (`3306`)
 - **Gmail SMTP** email & App Password (for Forgot Password emails)
-- **PayHere Sandbox** Merchant ID & Merchant Secret
+- **PayHere** Merchant ID, Merchant Secret, and sandbox flag
+- **`APP_URL`** — public base URL (used for PayHere callbacks and reset links)
+- **`APP_KEY`** — random secret for signing remember-me cookies
+  (`php -r "echo bin2hex(random_bytes(32));"`)
+- **`APP_ENV`** — set to `"local"` for development, `"production"` for any public server
+
+In local mode checkout uses a server-issued session snapshot and finalizes directly, so the hosted
+gateway is not required for testing. In production only the server-created pending order and a
+verified PayHere `md5sig` notification can mark an order paid.
 
 ### 5. Run Locally
 - **Storefront:** `http://localhost/SuperBazaar/index.php`
@@ -89,15 +97,12 @@ Update `config.php` with your:
 
 ---
 
-## Demo Accounts (Seeded Data)
+## Demo Data
 
-| Role | Username | Password |
-|---|---|---|
-| Admin | `admin` | `admin123` |
-| Customer | `kasun` | `kasun123` |
-| Customer | `nimali` | `nimali123` |
-| Customer | `ruwan` | `ruwan123` |
-| Customer | `sachini` | `sachini12` |
+The bundled SQL file seeds sample categories, brands, products, and demo customer/admin
+accounts for local development only. Demo passwords are intentionally **not** published in this
+README. Before deploying to a public server, replace every seeded account password (or delete
+the demo accounts) and set `APP_ENV` to `production` in `config.php`.
 
 *(See [database/README.md](database/README.md) for full schema details.)*
 

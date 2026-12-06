@@ -1,8 +1,3 @@
-﻿-- =====================================================
--- SuperBazaar - Full Database Setup (Self-Contained)
--- Usage: mysql -u root -p < superbazaar_full_setup.sql
--- =====================================================
-
 -- MySQL dump 10.13  Distrib 8.0.43, for Win64 (x86_64)
 --
 -- Host: localhost    Database: superbazaar
@@ -68,6 +63,7 @@ CREATE TABLE `cart` (
   `user_id` int NOT NULL,
   `stock_stock_id` int NOT NULL,
   PRIMARY KEY (`cart_id`),
+  UNIQUE KEY `uq_cart_user_stock` (`user_id`,`stock_stock_id`),
   KEY `fk_cart_user` (`user_id`),
   KEY `fk_cart_stock` (`stock_stock_id`),
   CONSTRAINT `fk_cart_stock` FOREIGN KEY (`stock_stock_id`) REFERENCES `stock` (`stock_id`),
@@ -81,7 +77,6 @@ CREATE TABLE `cart` (
 
 LOCK TABLES `cart` WRITE;
 /*!40000 ALTER TABLE `cart` DISABLE KEYS */;
-INSERT INTO `cart` VALUES (1,1,2,1);
 /*!40000 ALTER TABLE `cart` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -145,13 +140,20 @@ DROP TABLE IF EXISTS `order_history`;
 CREATE TABLE `order_history` (
   `ohid` int NOT NULL AUTO_INCREMENT,
   `order_id` varchar(100) NOT NULL,
-  `order_date` varchar(50) NOT NULL,
   `amount` decimal(12,2) NOT NULL,
+  `status` enum('pending','paid','failed','cancelled','chargedback','paid_unfulfilled') NOT NULL DEFAULT 'paid',
+  `currency` char(3) NOT NULL DEFAULT 'LKR',
+  `payment_id` varchar(100) DEFAULT NULL,
+  `payment_method` varchar(50) DEFAULT NULL,
+  `source` enum('cart','buynow') NOT NULL DEFAULT 'cart',
+  `updated_at` datetime DEFAULT NULL,
   `user_id` int NOT NULL,
+  `order_date` datetime NOT NULL,
   PRIMARY KEY (`ohid`),
+  UNIQUE KEY `uq_order_id` (`order_id`),
   KEY `fk_order_user` (`user_id`),
   CONSTRAINT `fk_order_user` FOREIGN KEY (`user_id`) REFERENCES `user` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -160,7 +162,7 @@ CREATE TABLE `order_history` (
 
 LOCK TABLES `order_history` WRITE;
 /*!40000 ALTER TABLE `order_history` DISABLE KEYS */;
-INSERT INTO `order_history` VALUES (1,'ORD-20241101-001','2024-11-01 10-30-00',1326.00,2),(2,'ORD-20241105-002','2024-11-05 14-15-00',2138.00,3),(3,'ORD-20241110-003','2024-11-10 09-45-00',1286.00,4);
+INSERT INTO `order_history` VALUES (1,'ORD-20241101-001',1326.00,'paid','LKR',NULL,NULL,'cart',NULL,2,'2024-11-01 10:30:00'),(2,'ORD-20241105-002',2138.00,'paid','LKR',NULL,NULL,'cart',NULL,3,'2024-11-05 14:15:00'),(3,'ORD-20241110-003',1286.00,'paid','LKR',NULL,NULL,'cart',NULL,4,'2024-11-10 09:45:00');
 /*!40000 ALTER TABLE `order_history` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -174,6 +176,8 @@ DROP TABLE IF EXISTS `order_item`;
 CREATE TABLE `order_item` (
   `oi_id` int NOT NULL AUTO_INCREMENT,
   `oi_qty` int NOT NULL,
+  `unit_price` decimal(12,2) NOT NULL DEFAULT '0.00',
+  `product_name` varchar(100) NOT NULL DEFAULT '',
   `order_history_ohid` int NOT NULL,
   `stock_stock_id` int NOT NULL,
   PRIMARY KEY (`oi_id`),
@@ -181,7 +185,7 @@ CREATE TABLE `order_item` (
   KEY `fk_oi_stock` (`stock_stock_id`),
   CONSTRAINT `fk_oi_order` FOREIGN KEY (`order_history_ohid`) REFERENCES `order_history` (`ohid`),
   CONSTRAINT `fk_oi_stock` FOREIGN KEY (`stock_stock_id`) REFERENCES `stock` (`stock_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -190,7 +194,7 @@ CREATE TABLE `order_item` (
 
 LOCK TABLES `order_item` WRITE;
 /*!40000 ALTER TABLE `order_item` DISABLE KEYS */;
-INSERT INTO `order_item` VALUES (1,1,1,1),(2,1,1,8),(3,1,2,9),(4,1,2,8),(5,1,3,1),(6,1,3,14);
+INSERT INTO `order_item` VALUES (1,1,263.00,'Intel Core i5-12400F',1,1),(2,1,63.00,'Corsair Vengeance LPX 16GB DDR4',1,8),(3,1,1075.00,'ASUS Dual GeForce RTX 5060 Ti',2,9),(4,1,63.00,'Corsair Vengeance LPX 16GB DDR4',2,8),(5,1,263.00,'Intel Core i5-12400F',3,1),(6,1,23.00,'Arctic M.2 Pro SSD Cooler',3,14);
 /*!40000 ALTER TABLE `order_item` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -234,6 +238,32 @@ INSERT INTO `product` VALUES (1,'Intel Core i5-12400F','18M Cache, up to 4.40 GH
 UNLOCK TABLES;
 
 --
+-- Table structure for table `rate_limit`
+--
+
+DROP TABLE IF EXISTS `rate_limit`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `rate_limit` (
+  `rl_id` int NOT NULL AUTO_INCREMENT,
+  `rl_key` varchar(191) NOT NULL,
+  `rl_time` datetime NOT NULL,
+  PRIMARY KEY (`rl_id`),
+  KEY `idx_rate_key_time` (`rl_key`,`rl_time`)
+) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `rate_limit`
+--
+
+LOCK TABLES `rate_limit` WRITE;
+/*!40000 ALTER TABLE `rate_limit` DISABLE KEYS */;
+INSERT INTO `rate_limit` VALUES (7,'admin-login:127.0.0.1:admin','2026-12-05 10:43:13'),(8,'admin-login:127.0.0.1:admin','2026-12-05 10:43:19'),(1,'login:127.0.0.1:kasun','2026-12-05 10:40:58'),(2,'login:127.0.0.1:kasun','2026-12-05 10:41:54'),(3,'login:127.0.0.1:kasun','2026-12-05 10:42:29'),(4,'login:127.0.0.1:kasun','2026-12-05 10:42:42'),(5,'login:127.0.0.1:kasun','2026-12-05 10:42:49'),(6,'login:127.0.0.1:kasun','2026-12-05 10:43:06');
+/*!40000 ALTER TABLE `rate_limit` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
 -- Table structure for table `series`
 --
 
@@ -271,6 +301,7 @@ CREATE TABLE `stock` (
   `qty` int NOT NULL DEFAULT '0',
   `product_id` int NOT NULL,
   PRIMARY KEY (`stock_id`),
+  UNIQUE KEY `uq_stock_product` (`product_id`),
   KEY `fk_stock_product` (`product_id`),
   CONSTRAINT `fk_stock_product` FOREIGN KEY (`product_id`) REFERENCES `product` (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=29 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
@@ -300,7 +331,7 @@ CREATE TABLE `user` (
   `email` varchar(100) NOT NULL,
   `mobile` varchar(10) NOT NULL,
   `username` varchar(20) NOT NULL,
-  `password` varchar(30) NOT NULL,
+  `password` varchar(255) NOT NULL,
   `status` tinyint(1) NOT NULL DEFAULT '1',
   `user_type_id` int NOT NULL,
   `no` varchar(10) DEFAULT NULL,
@@ -308,13 +339,14 @@ CREATE TABLE `user` (
   `line_2` varchar(50) DEFAULT NULL,
   `img_path` varchar(500) DEFAULT NULL,
   `v_code` varchar(100) DEFAULT NULL,
+  `v_code_expires` datetime DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `uk_email` (`email`),
   UNIQUE KEY `uk_mobile` (`mobile`),
   UNIQUE KEY `uk_username` (`username`),
   KEY `fk_user_type` (`user_type_id`),
   CONSTRAINT `fk_user_user_type` FOREIGN KEY (`user_type_id`) REFERENCES `user_type` (`utype_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -323,7 +355,7 @@ CREATE TABLE `user` (
 
 LOCK TABLES `user` WRITE;
 /*!40000 ALTER TABLE `user` DISABLE KEYS */;
-INSERT INTO `user` VALUES (1,'Admin','SuperBazaar','admin@superbazaar.lk','0712345678','admin','admin123',1,1,'12','Main Street','Colombo 03',NULL,NULL),(2,'Kasun','Perera','kasun.perera@gmail.com','0771234567','kasun','kasun123',1,2,'45','Galle Road','Dehiwala',NULL,NULL),(3,'Nimali','Fernando','nimali.f@gmail.com','0781234567','nimali','nimali123',1,2,'78','Kandy Road','Kadawatha',NULL,NULL),(4,'Ruwan','Silva','ruwan.silva@gmail.com','0761234567','ruwan','ruwan123',1,2,'23','High Level Road','Nugegoda',NULL,NULL),(5,'Sachini','Jayawardena','sachini.j@gmail.com','0751234567','sachini','sachini12',1,2,'56','Dutugemunu St','Kohuwala',NULL,NULL);
+INSERT INTO `user` VALUES (1,'Admin','SuperBazaar','admin@superbazaar.lk','0712345678','admin','$2y$10$tpKXmVmHlFkv.JXnM2Pw5.lOYOpYi44zBiPnVYdi6a53OHBDH0uBK',1,1,'12','Main Street','Colombo 03',NULL,NULL,NULL),(2,'Kasun','Perera','kasun.perera@gmail.com','0771234567','kasun','$2y$10$xgBbxcSBASz8Kd1/Gmnv5OfoY/HCi8JkR7JSZKBgqpx9XULbPs1XC',1,2,'45','Galle Road','Dehiwala',NULL,NULL,NULL),(3,'Nimali','Fernando','nimali.f@gmail.com','0781234567','nimali','$2y$10$yaIVfFsFVg7YTVUapK/Fsuh/CKaJzhByZvcRXlru4AITaRh0W.Frq',1,2,'78','Kandy Road','Kadawatha',NULL,NULL,NULL),(4,'Ruwan','Silva','ruwan.silva@gmail.com','0761234567','ruwan','$2y$10$wO85Q2ayROXRVJC6neaRneSrmmL8lWqBmcISTpxvZmOsvUFxuEiKK',1,2,'23','High Level Road','Nugegoda',NULL,NULL,NULL),(5,'Sachini','Jayawardena','sachini.j@gmail.com','0751234567','sachini','$2y$10$2eSVnvVTU9SvVBfJ1z6oNuitzlk3M/kgOTr1cRB2jov..q546Wq1G',1,2,'56','Dutugemunu St','Kohuwala',NULL,NULL,NULL),(6,'Amiru','Upek','amirupekw@gmail.com','0784766700','amiru','$2y$10$iMdLy4Y27Laqx87peuSYwONP7yiBKU9Zkyk6CSVHLZoATTpA6SjKm',1,2,NULL,NULL,NULL,NULL,NULL,NULL);
 /*!40000 ALTER TABLE `user` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -364,6 +396,7 @@ CREATE TABLE `wishlist` (
   `user_id` int NOT NULL,
   `stock_stock_id` int NOT NULL,
   PRIMARY KEY (`wishlist_id`),
+  UNIQUE KEY `uq_wishlist_user_stock` (`user_id`,`stock_stock_id`),
   KEY `fk_wishlist_user` (`user_id`),
   KEY `fk_wishlist_stock` (`stock_stock_id`),
   CONSTRAINT `fk_wishlist_stock` FOREIGN KEY (`stock_stock_id`) REFERENCES `stock` (`stock_id`),
@@ -380,10 +413,6 @@ LOCK TABLES `wishlist` WRITE;
 INSERT INTO `wishlist` VALUES (1,1,2,1);
 /*!40000 ALTER TABLE `wishlist` ENABLE KEYS */;
 UNLOCK TABLES;
-
---
--- Dumping routines for database 'superbazaar'
---
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
@@ -394,4 +423,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-11-25  9:42:41
+-- Dump completed on 2026-12-05 10:43:54

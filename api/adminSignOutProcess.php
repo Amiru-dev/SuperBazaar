@@ -1,13 +1,12 @@
-﻿<?php
+<?php
 
-session_start();
+require_once __DIR__ . "/../includes/auth.php";
+
+appRequirePost();
 
 if (isset($_SESSION["a"])) {
-    $_SESSION["a"] = null;
-    session_destroy();
-
-    echo ("Success");
-
+    appLogoutAdmin();
+    echo "Success";
+} else {
+    echo "Please Sign In first";
 }
-
-?>

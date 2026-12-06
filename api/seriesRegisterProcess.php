@@ -1,26 +1,26 @@
-﻿<?php
+<?php
 
 require_once __DIR__ . "/../includes/adminAuth.php";
+require_once __DIR__ . "/../includes/connection.php";
 
-include_once __DIR__ . "/../includes/connection.php";
+appRequirePost();
 
-$series = $_POST["s"];
+$series = appPost("s");
 
-if (empty($series)) {
-    echo ("Please Enter Your Series Name");
-} else if (strlen($series) > 20) {
-    echo ("Your Series Name Should be less than 20 Letters");
+if ($series === "") {
+    echo "Please Enter Your Series Name";
+} elseif (strlen($series) > 20) {
+    echo "Your Series Name Should be less than 20 Letters";
 } else {
+    $exists = Database::fetchOne(
+        "SELECT `series_id` FROM `series` WHERE `series_name` = ? LIMIT 1",
+        [$series]
+    );
 
-    $rs = Database::search("SELECT * FROM `series` WHERE `series_name` ='" . $series . "'");
-    $num = $rs->num_rows;
-
-    if ($num > 0) {
-        echo ("Your Series Name Already Exists");
+    if ($exists) {
+        echo "Your Series Name Already Exists";
     } else {
-        Database::iud("INSERT INTO `series` (`series_name`) VALUES ('" . $series . "')");
-        echo ("Success");
+        Database::iud("INSERT INTO `series` (`series_name`) VALUES (?)", [$series]);
+        echo "Success";
     }
 }
-
-?>

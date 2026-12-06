@@ -1,7 +1,7 @@
-﻿<?php
+<?php
 
-include_once __DIR__ . "/includes/connection.php";
-session_start();
+require_once __DIR__ . "/includes/userPageAuth.php";
+require_once __DIR__ . "/includes/connection.php";
 
 if (isset($_SESSION["u"])) {
 
@@ -17,7 +17,6 @@ if (isset($_SESSION["u"])) {
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Order History | SuperBazaar</title>
         <link rel="icon" href="assets/img/logo.svg">
-        <link rel="stylesheet" href="assets/css/bootstrap.css">
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
         <link rel="stylesheet" href="assets/css/style.css">
         <style>
@@ -36,10 +35,12 @@ if (isset($_SESSION["u"])) {
             <div class="row">
 
                 <?php
-                $rs = Database::search("SELECT * FROM `order_history` WHERE `user_id` = '" . $user["id"] . "'");
-                $num = $rs->num_rows;
+                $orders = Database::fetchAll(
+                    "SELECT * FROM `order_history` WHERE `user_id` = ? ORDER BY `order_date` DESC",
+                    [(int) $user["id"]]
+                );
 
-                if ($num > 0) {
+                if (count($orders) > 0) {
                     // not empty
                     ?>
 
@@ -49,15 +50,27 @@ if (isset($_SESSION["u"])) {
                     </div>
 
                     <?php
-                    for ($i = 0; $i < $num; $i++) {
-                        $d = $rs->fetch_assoc();
+                    foreach ($orders as $d) {
+                        $items = Database::fetchAll(
+                            "SELECT `oi_qty`, `unit_price`, `product_name`
+                             FROM `order_item` WHERE `order_history_ohid` = ?",
+                            [(int) $d["ohid"]]
+                        );
+                        $status = (string) ($d["status"] ?? "paid");
                         ?>
 
                         <!-- order history card -->
                         <div class="p-3 border border-3 rounded-3 bg-body-tertiary mb-5">
-                            <div>
-                                <h5>Order ID : <span class="text-info">#<?php echo e($d["order_id"]) ?></span> </h5>
-                                <p><?php echo e($d["order_date"]) ?></p>
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h5>Order ID : <span class="text-info">#<?php echo e($d["order_id"]) ?></span> </h5>
+                                    <p><?php echo e($d["order_date"]) ?></p>
+                                </div>
+                                <div>
+                                    <span class="badge text-bg-<?php echo $status === "paid" ? "success" : ($status === "pending" ? "warning" : "secondary"); ?>">
+                                        <?php echo e(ucfirst(str_replace("_", " ", $status))); ?>
+                                    </span>
+                                </div>
                             </div>
 
                             <div class="ps-5 pe-5 mt-4">
@@ -71,35 +84,23 @@ if (isset($_SESSION["u"])) {
                                     </thead>
 
                                     <tbody>
-                                        <?php
-                                        $rs2 = Database::search("SELECT * FROM `order_item` 
-                                        INNER JOIN `stock` ON `order_item`.stock_stock_id = `stock`.stock_id
-                                        INNER JOIN `product` ON `stock`.product_id = `product`.id 
-                                        WHERE `order_item`.order_history_ohid = '" . $d["ohid"] . "'");
-
-                                        $num2 = $rs2->num_rows;
-
-                                        for ($j = 0; $j < $num2; $j++) {
-                                            $d2 = $rs2->fetch_assoc();
-                                            ?>
+                                        <?php foreach ($items as $d2) { ?>
                                             <tr>
-                                                <td><?php echo e($d2["name"]) ?></td>
-                                                <td><?php echo e($d2["oi_qty"]) ?></td>
-                                                <td><?php echo ($d2["price"] * $d2["oi_qty"]) ?> LKR</td>
-
+                                                <td><?php echo e($d2["product_name"]); ?></td>
+                                                <td><?php echo (int) $d2["oi_qty"]; ?></td>
+                                                <td><?php echo e(number_format((float) $d2["unit_price"] * (int) $d2["oi_qty"], 2)); ?> LKR</td>
                                             </tr>
-
-                                            <?php
-                                        }
-                                        ?>
-
+                                        <?php } ?>
                                     </tbody>
                                 </table>
                             </div>
 
                             <div class="d-flex flex-column align-items-end pe-5 mt-2">
-                                <h5>Delivery Fee : <span class="text-muted">1000 LKR</span></h5>
-                                <h3>Net Total : <span class="text-warning"><?php echo e($d["amount"]) ?> LKR</span></h3>
+                                <h5>Delivery Fee : <span class="text-muted"><?php echo e(number_format((float) DELIVERY_FEE, 2)); ?> LKR</span></h5>
+                                <h3>Net Total : <span class="text-warning"><?php echo e(number_format((float) $d["amount"], 2)); ?> LKR</span></h3>
+                                <?php if ($status === "paid" || $status === "paid_unfulfilled") { ?>
+                                    <a class="btn btn-outline-info mt-3" href="invoice.php?orderId=<?php echo (int) $d["ohid"]; ?>">View Invoice</a>
+                                <?php } ?>
                             </div>
 
                         </div>
@@ -134,7 +135,6 @@ if (isset($_SESSION["u"])) {
         <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
         <script src="assets/js/main.js"></script>
-        <script src="assets/js/bootstrap.js"></script>
     </body>
 
     </html>

@@ -51,13 +51,9 @@ superbazaar
 
 ## Login Credentials
 
-| Role | Username | Password |
-|------|----------|----------|
-| Admin | `admin` | `admin123` |
-| Customer | `kasun` | `kasun123` |
-| Customer | `nimali` | `nimali123` |
-| Customer | `ruwan` | `ruwan123` |
-| Customer | `sachini` | `sachini12` |
+Demo accounts are created for local development only. Passwords are stored as bcrypt hashes;
+the plaintext demo passwords are intentionally not published here. Change or remove every demo
+account before exposing the application publicly.
 
 ## Connection Settings
 
