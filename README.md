@@ -1,12 +1,27 @@
 # SuperBazaar — PC Components E-Commerce Platform
 
-A full-stack PHP & MySQL e-commerce web application for browsing and purchasing PC components, peripherals, and gaming gear, complete with an admin management dashboard, analytics charts, PayHere payment integration, and password reset via email.
+A responsive full-stack PHP & MySQL e-commerce web application for browsing and purchasing PC components, peripherals, and gaming gear, complete with an admin management dashboard, analytics charts, PayHere payment integration, and password reset via email.
+
+---
+
+## Screenshots
+
+| Storefront home | Category catalog |
+| :---: | :---: |
+| ![SuperBazaar storefront homepage](docs/screenshots/storefront-home.webp) | ![SuperBazaar category catalog](docs/screenshots/storefront-category.webp) |
+| **Product details** | **Admin dashboard** |
+| ![SuperBazaar product detail page](docs/screenshots/storefront-product.webp) | ![SuperBazaar admin dashboard](docs/screenshots/admin-dashboard.webp) |
+| **Mobile storefront** | **Mobile product details** |
+| <img src="docs/screenshots/mobile-storefront.webp" width="250" alt="SuperBazaar mobile storefront"> | <img src="docs/screenshots/mobile-product.webp" width="250" alt="SuperBazaar mobile product page"> |
+
+*Screenshots use the bundled demo catalog and accounts.*
 
 ---
 
 ## Features
 
 ### Customer Storefront
+- **Responsive on Every Screen:** Dedicated desktop and mobile layouts, including a collapsible navbar, swipeable category strip, adaptive product grid, and stacked product details on phones.
 - **Product Catalog & Filtering:** Browse 19 hardware categories (`category.php?id=...`), live search, and multi-criteria filtering (color, category, brand, series, min/max price).
 - **Cart & Wishlist:** Add, update quantities, remove items, and manage your wishlist.
 - **Checkout & Payments:** Integrated with **PayHere** (`api/paymentProcess.php`), with a direct local test path and server-verified production notifications, plus order history and printable invoices (`invoice.php`).
@@ -14,6 +29,7 @@ A full-stack PHP & MySQL e-commerce web application for browsing and purchasing 
 - **Custom 404 Page:** Animated 404 error page (`404.php`) routed via `.htaccess`.
 
 ### Admin Dashboard (`/admin/`)
+- **Mobile-Ready Admin:** Compact sign-in and sticky navigation sized for phones and tablets.
 - **User Management:** Search users and toggle active/inactive status.
 - **Product & Stock Management:** Register brands, categories, colors, series, products (with image upload validation), and update stock quantities/prices.
 - **Reports & Analytics:** Printable User, Product, and Stock reports, plus interactive **Chart.js** visualizations (`chartMenu.php` / `chartView.php`) across Pie, Bar, Doughnut, and Line charts.
@@ -43,6 +59,7 @@ SuperBazaar/
 ├── database/
 │   ├── README.md
 │   └── superbazaar_full_setup.sql
+├── docs/screenshots/       # Screenshots used in this README
 ├── includes/               # connection.php, auth guards, uploadHelper.php, navbars
 ├── vendor/phpmailer/       # PHPMailer library
 ├── config.example.php      # Configuration template (copy to config.php)
