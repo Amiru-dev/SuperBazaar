@@ -42,7 +42,7 @@ superbazaar
 
 ## Seed Data Summary
 
-- **5 users** (1 admin + 4 customers)
+- **6 users** (1 admin + 5 customers)
 - **19 categories** matching the website's sidebar
 - **19 brands** (Intel, AMD, ASUS, MSI, Corsair, Samsung, etc.)
 - **28 products** across all categories with real product images
